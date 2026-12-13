@@ -6,6 +6,7 @@
 #   cp scripts/kodi-env.sh.example scripts/kodi-env.sh   # once, fill in real values
 #   source scripts/kodi-env.sh
 #   ./install.sh omega [target-dir]
+#   ./install.sh piers [target-dir]
 #   ./install.sh master [target-dir]
 #
 # target-dir defaults to ./xbmc-<target>. An existing target-dir is reused, so
@@ -28,6 +29,11 @@ case "$TARGET" in
     # 21.3-Omega: the newest actual RELEASE. Schema: MyVideos131 / MyMusic83.
     XBMC_REF="21.3-Omega"
     ;;
+  piers)
+    # 22.0rc2-Piers: release candidate, move to 22.0-Piers once tagged.
+    # Schema: MyVideos150 / MyMusic84.
+    XBMC_REF="22.0rc2-Piers"
+    ;;
   master)
     # Untagged xbmc/xbmc master, pinned to the last commit built and validated.
     # Schema MyVideos148 / MyMusic84 exists in no released Kodi, so nothing
@@ -36,14 +42,15 @@ case "$TARGET" in
     XBMC_REF="62ff01403b"
     ;;
   ""|-h|--help)
-    echo "Usage: $0 {omega|master} [target-dir]" >&2
+    echo "Usage: $0 {omega|piers|master} [target-dir]" >&2
     echo >&2
     echo "  omega   21.3-Omega release        (library schema MyVideos131)" >&2
+    echo "  piers   22.0rc2-Piers             (library schema MyVideos150)" >&2
     echo "  master  pinned xbmc/xbmc master   (library schema MyVideos148)" >&2
     exit 1
     ;;
   *)
-    echo "Unknown target '$TARGET' (expected 'omega' or 'master')." >&2
+    echo "Unknown target '$TARGET' (expected 'omega', 'piers' or 'master')." >&2
     exit 1
     ;;
 esac

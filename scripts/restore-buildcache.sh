@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Mount de tmpfs build-cache en zet er de checkpoint van EEN target in.
 #
-# Usage: ./scripts/restore-buildcache.sh {omega|master}
+# Usage: ./scripts/restore-buildcache.sh {omega|piers|master}
 #
 # De ramdisk houdt bewust maar een target tegelijk: twee complete
 # depends+source+build trees passen niet comfortabel in 35G, en je bouwt er
@@ -12,13 +12,13 @@ set -euo pipefail
 
 TARGET="${1:-}"
 case "$TARGET" in
-  omega|master) ;;
+  omega|piers|master) ;;
   ""|-h|--help)
-    echo "Usage: $0 {omega|master}" >&2
+    echo "Usage: $0 {omega|piers|master}" >&2
     exit 1
     ;;
   *)
-    echo "Onbekend target '$TARGET' (verwacht 'omega' of 'master')." >&2
+    echo "Onbekend target '$TARGET' (verwacht 'omega', 'piers' of 'master')." >&2
     exit 1
     ;;
 esac

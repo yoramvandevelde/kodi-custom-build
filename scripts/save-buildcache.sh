@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Schrijf de huidige tmpfs build-cache weg naar de backup van EEN target.
 #
-# Usage: ./scripts/save-buildcache.sh [omega|master]
+# Usage: ./scripts/save-buildcache.sh [omega|piers|master]
 #
 # Zonder argument wordt het target gelezen uit het stempelbestand dat
 # restore-buildcache.sh achterlaat, zodat je niet per ongeluk de ene target
@@ -20,7 +20,7 @@ TARGET="${1:-}"
 if [ -z "$TARGET" ]; then
   if [ ! -f "$STAMP" ]; then
     echo "FOUT: geen target opgegeven en $STAMP ontbreekt, dus onbekend wat" >&2
-    echo "hier in staat. Geef expliciet op: $0 {omega|master}" >&2
+    echo "hier in staat. Geef expliciet op: $0 {omega|piers|master}" >&2
     exit 1
   fi
   TARGET="$(cat "$STAMP")"
@@ -39,8 +39,8 @@ elif [ -f "$STAMP" ]; then
 fi
 
 case "$TARGET" in
-  omega|master) ;;
-  *) echo "Onbekend target '$TARGET' (verwacht 'omega' of 'master')." >&2; exit 1 ;;
+  omega|piers|master) ;;
+  *) echo "Onbekend target '$TARGET' (verwacht 'omega', 'piers' of 'master')." >&2; exit 1 ;;
 esac
 
 BACKUPDIR="/home/yoram/build-cache-backup-$TARGET"

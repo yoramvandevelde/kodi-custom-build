@@ -7,10 +7,11 @@ Built for **armv7a**, not arm64. The hardware is 64-bit capable but the Android
 build shipped for it is not, so `ARCH=armv7a` has to be set explicitly; the
 build scripts default to `arm64`.
 
-## Two build targets
+## Build targets
 
 ```
 ./install.sh omega     # 21.3-Omega release      -> library schema MyVideos131
+./install.sh piers     # 22.0rc2-Piers           -> library schema MyVideos150
 ./install.sh master    # pinned xbmc/xbmc master -> library schema MyVideos148
 ```
 
@@ -23,6 +24,9 @@ library silently. Migrations only run upward, so a downgrade means a rescan.
 
 - **`omega`** = `21.3-Omega`. Schema 131/83, same as any official Kodi build,
   so off-the-shelf Kodi (distro package, AppImage, APK) can share the library.
+- **`piers`** = `22.0rc2-Piers`. Schema 150/84. OpenSSL 3.5, so it offers
+  the X25519MLKEM768 key exchange. The scanner stays on 21.x until Alpine
+  ships Kodi 22, so a streamer on this target does not see new scans.
 - **`master`** = a pinned commit of `xbmc/xbmc` master. Schema 148/84 exists
   in no release, so nothing off-the-shelf can share a library with it. Bump
   the pin deliberately and rebuild every device together.
@@ -68,7 +72,7 @@ in the GitOps repo.
 
 - `install.sh`: takes a target, clones xbmc/xbmc at its pinned ref, applies
   `patches/`, builds.
-- `omega/`, `master/`: per-target `build-kodi.sh` and `patches/`.
+- `omega/`, `piers/`, `master/`: per-target `build-kodi.sh` and `patches/`.
 - `scanner/`: the nightly library-scanner image (`Dockerfile`,
   `entrypoint.sh`, userdata templates).
 - `scripts/restore-buildcache.sh` / `save-buildcache.sh`: save and restore the

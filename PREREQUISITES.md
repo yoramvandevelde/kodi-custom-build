@@ -3,14 +3,14 @@
 Preparing a machine to run `install.sh` by hand. The two targets need
 different Android toolchains, so step 2 is split; everything else is shared.
 
-| | `omega` (21.3-Omega release) | `master` (pinned xbmc/xbmc master) |
-|---|---|---|
-| NDK | r21e (`21.4.7075529`) | r28c (`28.2.13676358`) |
-| ndk-api | 21 | 24 |
-| SDK platform | android-34 | android-37.0 |
-| build-tools | 33.0.1 | 37.0.0 |
-| SDK root | `$HOME/android-tools-omega/` | `$HOME/android-tools/` |
-| library schema | `MyVideos131` / `MyMusic83` | `MyVideos148` / `MyMusic84` |
+| | `omega` (21.3-Omega release) | `piers` (22.0rc2-Piers) | `master` (pinned xbmc/xbmc master) |
+|---|---|---|---|
+| NDK | r21e (`21.4.7075529`) | r28c (`28.2.13676358`) | r28c (`28.2.13676358`) |
+| ndk-api | 21 | 24 | 24 |
+| SDK platform | android-34 | android-37.0 | android-37.0 |
+| build-tools | 33.0.1 | 37.0.0 | 37.0.0 |
+| SDK root | `$HOME/android-tools-omega/` | `$HOME/android-tools/` | `$HOME/android-tools/` |
+| library schema | `MyVideos131` / `MyMusic83` | `MyVideos150` / `MyMusic84` | `MyVideos148` / `MyMusic84` |
 
 ## 0. Build host
 

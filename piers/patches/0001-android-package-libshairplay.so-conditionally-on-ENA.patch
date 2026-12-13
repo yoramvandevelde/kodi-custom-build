@@ -1,0 +1,64 @@
+From e5614383864b1523a5b62bf653360a1159e8dc00 Mon Sep 17 00:00:00 2001
+From: Yoram <yoram@sifft.io>
+Date: Sat, 15 Aug 2026 17:50:08 +0000
+Subject: [PATCH 1/6] android: package libshairplay.so conditionally on
+ ENABLE_AIRTUNES
+
+Previously OBJS in the packaging Makefile hardcoded libshairplay.so
+unconditionally, even when ENABLE_AIRTUNES=OFF and the target isn't built.
+Install.cmake now only adds it (and passes SHAIRPLAY_OBJ through to the
+Makefile) when the Shairplay target actually exists; the Makefile's libs
+step also tolerates an empty SRCLIBS instead of failing.
+---
+ cmake/scripts/android/Install.cmake | 3 +++
+ tools/android/packaging/Makefile.in | 4 ++--
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/cmake/scripts/android/Install.cmake b/cmake/scripts/android/Install.cmake
+index cf77e44..c668d54 100644
+--- a/cmake/scripts/android/Install.cmake
++++ b/cmake/scripts/android/Install.cmake
+@@ -145,8 +145,10 @@ foreach(library IN LISTS LIBRARY_FILES)
+   add_bundle_file(${library} ${libdir}/${APP_NAME_LC} ${CMAKE_BINARY_DIR})
+ endforeach()
+ 
++set(SHAIRPLAY_OBJ "")
+ if(TARGET ${APP_NAME_LC}::Shairplay)
+   add_bundle_file(${APP_NAME_LC}::Shairplay ${libdir} "")
++  set(SHAIRPLAY_OBJ "libshairplay.so")
+ endif()
+ 
+ # Main targets from Makefile.in
+@@ -170,6 +172,7 @@ foreach(target apk apk-clean)
+               NDKROOT=${NDKROOT}
+               SDKROOT=${SDKROOT}
+               STRIP=${CMAKE_STRIP}
++              SHAIRPLAY_OBJ=${SHAIRPLAY_OBJ}
+               ${target}
+       WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/tools/android/packaging
+       VERBATIM
+diff --git a/tools/android/packaging/Makefile.in b/tools/android/packaging/Makefile.in
+index a1cdf7f..4582250 100644
+--- a/tools/android/packaging/Makefile.in
++++ b/tools/android/packaging/Makefile.in
+@@ -3,7 +3,7 @@ include ../../depends/Makefile.include
+ BUILD_TYPE:=@CMAKE_BUILD_TYPE@
+ BUILD_TYPE_LC:=$(shell echo $(BUILD_TYPE) | tr A-Z a-z)
+ 
+-OBJS = libshairplay.so
++OBJS = $(SHAIRPLAY_OBJ)
+ 
+ EXCLUDED_ADDONS =
+ 
+@@ -75,7 +75,7 @@ res:
+ libs: $(PREFIX)/lib/@APP_NAME_LC@/lib@APP_NAME_LC@.so
+ 	rm -rf xbmc/lib/$(CPU) xbmc/obj/local/$(CPU)
+ 	mkdir -p xbmc/lib/$(CPU) xbmc/assets/python@PYTHON_VERSION@/lib/ xbmc/obj/local/$(CPU)
+-	cp -fpL $(SRCLIBS) xbmc/obj/local/$(CPU)/
++	$(if $(SRCLIBS),cp -fpL $(SRCLIBS) xbmc/obj/local/$(CPU)/,true)
+ 	cp -fp $(PREFIX)/lib/@APP_NAME_LC@/lib@APP_NAME_LC@.so xbmc/obj/local/$(CPU)/
+ 	(test -d $(PREFIX)/lib/@APP_NAME_LC@/addons && \
+ 	  find $(PREFIX)/lib/@APP_NAME_LC@/addons -name "*.so" -exec cp -fp {} xbmc/obj/local/$(CPU)/ \;) || true
+-- 
+2.56.1
+
