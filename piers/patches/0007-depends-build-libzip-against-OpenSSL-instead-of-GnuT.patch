@@ -1,0 +1,48 @@
+From 37920115b2b0450bb695f9d08f94fdd700741123 Mon Sep 17 00:00:00 2001
+From: Yoram van de Velde <yoram@sifft.io>
+Date: Tue, 15 Dec 2026 05:07:04 +0100
+Subject: [PATCH] depends: build libzip against OpenSSL instead of GnuTLS
+
+FindLibZip.cmake overrides the libzip::zip link interface to zlib only,
+so the GnuTLS and Nettle symbols libzip needs have to come in through
+another library. Up to Omega that was ffmpeg. Since ffmpeg moved to
+OpenSSL, only microhttpd and samba still pull GnuTLS in, and a build
+with ENABLE_MICROHTTPD=OFF and ENABLE_SMBCLIENT=OFF fails to link
+libkodi.so on undefined gnutls_* and nettle_* symbols.
+
+OpenSSL is linked into libkodi.so unconditionally, after libzip.
+---
+ tools/depends/target/Makefile        | 2 +-
+ tools/depends/target/libzip/Makefile | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/tools/depends/target/Makefile b/tools/depends/target/Makefile
+index 36037f2..d8e810d 100644
+--- a/tools/depends/target/Makefile
++++ b/tools/depends/target/Makefile
+@@ -176,7 +176,7 @@ libpng: $(ZLIB)
+ libva: libdrm $(LIBVA_DEPS)
+ libxml2: $(ZLIB)
+ libxslt: libxml2
+-libzip: bzip2 gnutls $(ZLIB)
++libzip: bzip2 openssl $(ZLIB)
+ mariadb: openssl $(ICONV) $(ZLIB)
+ mesa: libdrm $(MESA_DEPS) $(ZLIB)
+ nettle: gmp
+diff --git a/tools/depends/target/libzip/Makefile b/tools/depends/target/libzip/Makefile
+index e0c85cd..6980351 100644
+--- a/tools/depends/target/libzip/Makefile
++++ b/tools/depends/target/libzip/Makefile
+@@ -6,6 +6,9 @@ CMAKE_OPTIONS=-DBUILD_DOC:BOOL=OFF \
+               -DBUILD_REGRESS:BOOL=OFF \
+               -DBUILD_SHARED_LIBS:BOOL=OFF \
+               -DBUILD_TOOLS:BOOL=OFF \
++              -DENABLE_GNUTLS:BOOL=OFF \
++              -DENABLE_MBEDTLS:BOOL=OFF \
++              -DENABLE_OPENSSL:BOOL=ON \
+               -DCMAKE_BUILD_TYPE=Debug
+ 
+ LIBDYLIB=$(PLATFORM)/build/lib/$(BYPRODUCT)
+-- 
+2.56.1
+
