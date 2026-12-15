@@ -1,0 +1,89 @@
+From 7da8ff6c79e3ac8309396432aceaa73aefeac97e Mon Sep 17 00:00:00 2001
+From: Yoram van de Velde <yoram@sifft.io>
+Date: Tue, 15 Dec 2026 05:07:04 +0100
+Subject: [PATCH] build libzip against OpenSSL instead of GnuTLS
+
+FindLibZip.cmake builds libzip internally and overrides its link
+interface to zlib only, so the GnuTLS and Nettle symbols libzip needs
+have to come in through another library. Up to Omega that was ffmpeg.
+Since ffmpeg moved to OpenSSL, only microhttpd and samba still pull
+GnuTLS in, and a build with ENABLE_MICROHTTPD=OFF and
+ENABLE_SMBCLIENT=OFF fails to link libkodi.so on undefined gnutls_*
+and nettle_* symbols.
+
+Select the OpenSSL backend in both the internal build and the depends
+recipe, and link OpenSSL::Crypto through the libzip target.
+---
+ cmake/modules/FindLibZip.cmake       | 14 +++++++++-----
+ tools/depends/target/Makefile        |  2 +-
+ tools/depends/target/libzip/Makefile |  3 +++
+ 3 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/cmake/modules/FindLibZip.cmake b/cmake/modules/FindLibZip.cmake
+index 3ee0786..b96a202 100644
+--- a/cmake/modules/FindLibZip.cmake
++++ b/cmake/modules/FindLibZip.cmake
+@@ -19,7 +19,7 @@ SEARCH_EXISTING_PACKAGES()
+ if("${libzip_VERSION}" VERSION_LESS ${${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_VER})
+     message(STATUS "Building ${${CMAKE_FIND_PACKAGE_NAME}_MODULE_LC}: \(version \"${${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_VER}\"\)")
+   # Check for dependencies
+-  find_package(GnuTLS REQUIRED ${SEARCH_QUIET})
++  find_package(OpenSSL REQUIRED ${SEARCH_QUIET})
+   find_package(ZLIB REQUIRED ${SEARCH_QUIET})
+ 
+   # Eventually we will want Find modules for the following deps
+@@ -29,16 +29,20 @@ if("${libzip_VERSION}" VERSION_LESS ${${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_VER})
+                  -DBUILD_EXAMPLES=OFF
+                  -DBUILD_REGRESS=OFF
+                  -DBUILD_SHARED_LIBS=OFF
+-                 -DBUILD_TOOLS=OFF)
++                 -DBUILD_TOOLS=OFF
++                 -DENABLE_GNUTLS=OFF
++                 -DENABLE_MBEDTLS=OFF
++                 -DENABLE_OPENSSL=ON)
+ 
+   set(${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_VERSION ${${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_VER})
+ 
+   BUILD_DEP_TARGET()
+ 
+-  # Todo: Gnutls dependency
+-  add_dependencies(${${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_BUILD_NAME} LIBRARY::ZLIB)
++  add_dependencies(${${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_BUILD_NAME} OpenSSL::Crypto
++                                                                      LIBRARY::ZLIB)
+ 
+-  set(${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_LINK_LIBRARIES LIBRARY::ZLIB)
++  set(${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_LINK_LIBRARIES OpenSSL::Crypto
++                                                          LIBRARY::ZLIB)
+ endif()
+ 
+ if(${${CMAKE_FIND_PACKAGE_NAME}_SEARCH_NAME}_FOUND)
+diff --git a/tools/depends/target/Makefile b/tools/depends/target/Makefile
+index 36037f2..d8e810d 100644
+--- a/tools/depends/target/Makefile
++++ b/tools/depends/target/Makefile
+@@ -176,7 +176,7 @@ libpng: $(ZLIB)
+ libva: libdrm $(LIBVA_DEPS)
+ libxml2: $(ZLIB)
+ libxslt: libxml2
+-libzip: bzip2 gnutls $(ZLIB)
++libzip: bzip2 openssl $(ZLIB)
+ mariadb: openssl $(ICONV) $(ZLIB)
+ mesa: libdrm $(MESA_DEPS) $(ZLIB)
+ nettle: gmp
+diff --git a/tools/depends/target/libzip/Makefile b/tools/depends/target/libzip/Makefile
+index e0c85cd..6980351 100644
+--- a/tools/depends/target/libzip/Makefile
++++ b/tools/depends/target/libzip/Makefile
+@@ -6,6 +6,9 @@ CMAKE_OPTIONS=-DBUILD_DOC:BOOL=OFF \
+               -DBUILD_REGRESS:BOOL=OFF \
+               -DBUILD_SHARED_LIBS:BOOL=OFF \
+               -DBUILD_TOOLS:BOOL=OFF \
++              -DENABLE_GNUTLS:BOOL=OFF \
++              -DENABLE_MBEDTLS:BOOL=OFF \
++              -DENABLE_OPENSSL:BOOL=ON \
+               -DCMAKE_BUILD_TYPE=Debug
+ 
+ LIBDYLIB=$(PLATFORM)/build/lib/$(BYPRODUCT)
+-- 
+2.56.1
+
