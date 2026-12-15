@@ -7,12 +7,14 @@
 FROM ubuntu:24.04
 
 # openjdk-17-jdk: Piers ships Gradle 9.4.1 and AGP 9.2.0, both need 17 or
-# newer. rsync is this repo's requirement, not Kodi's.
+# newer. rsync is this repo's requirement, not Kodi's. python3 and file are
+# missing from the upstream package list: the native heimdal configure refuses
+# to run without a system Python, and libtool probes libraries with file.
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      autoconf bison build-essential ca-certificates ccache curl flex gawk git \
-      gperf lib32stdc++6 lib32z1 lib32z1-dev libcurl4-openssl-dev \
-      openjdk-17-jdk rsync unzip zip zlib1g-dev \
+      autoconf bison build-essential ca-certificates ccache curl file flex gawk \
+      git gperf lib32stdc++6 lib32z1 lib32z1-dev libcurl4-openssl-dev \
+      openjdk-17-jdk python3 rsync unzip zip zlib1g-dev \
  && rm -rf /var/lib/apt/lists/*
 
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
